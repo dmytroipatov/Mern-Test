@@ -218,24 +218,38 @@ class Product {
     }
   }
 
-  async getProductByPrice(req, res) {
-    let { price } = req.body;
-    if (!price) {
-      return res.json({ error: "All filled must be required" });
-    } else {
-      try {
-        let products = await productModel
-          .find({ pPrice: { $lt: price } })
-          .populate("pCategory", "cName")
-          .sort({ pPrice: -1 });
-        if (products) {
-          return res.json({ Products: products });
+  async getProductByFilter(req, res) {
+    const { min, max, search } = req.body;
+
+    try {
+      const filter = {};
+
+      if (min !== undefined || max !== undefined) {
+        filter.pPrice = {};
+        if (min !== undefined) {
+          filter.pPrice.$gte = min;
         }
-      } catch (err) {
-        return res.json({ error: "Filter product wrong" });
+        if (max !== undefined) {
+          filter.pPrice.$lte = max;
+        }
       }
+
+      if (search && search.trim() !== "") {
+        const regex = new RegExp(search.trim(), "i");
+        filter.$or = [{ pName: regex }, { pDescription: regex }];
+      }
+
+      const products = await productModel
+        .find(filter)
+        .populate("pCategory", "cName")
+        .sort({ pPrice: -1 });
+
+      return res.json({ Products: products });
+    } catch (err) {
+      return res.json({ error: "Filter product failed" });
     }
   }
+
 
   async getWishProduct(req, res) {
     let { productArray } = req.body;
