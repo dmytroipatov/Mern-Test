@@ -99,11 +99,10 @@ export const productByCategory = async (catId) => {
   }
 };
 
-export const productByPrice = async (price) => {
+export const productByFilter = async (data) => {
   try {
-    let res = await axios.post(`${apiURL}/api/product/product-by-price`, {
-      price,
-    });
+    let res = await axios.post(`${apiURL}/api/product/product-by-filter`, data);
+
     return res.data;
   } catch (error) {
     console.log(error);
